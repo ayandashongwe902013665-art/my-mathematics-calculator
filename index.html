@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Defines the character encoding -->
+    <meta charset="utf-8">
+
+    <!-- Makes the website responsive on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Website title -->
+    <title>My Calculator</title>
+
+    <style>
+
+        /* Removes unwanted spacing from all elements */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Main page styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: darkblue;
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        /* Main container holding the calculator and image */
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        /* Heading styling */
+        .main-container h2 {
+            text-align: center;
+            color: white;
+            margin: 10px 0 20px;
+        }
+
+        /* Calculator display screen */
+        .screen {
+            background-color: white;
+            width: 100%;
+            height: 100px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+              /* Centre the displayed numbers */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            /* Increase the displayed text size */
+            font-size: 35px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Holds the calculator buttons and teacher image */
+        .content-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 25px;
+        }
+
+        /* Calculator button container */
+        .btn {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            flex: 1;
+            max-width: 60%;
+        }
+
+        /* Individual calculator buttons */
+        .btn button {
+            width: 100%;
+            min-height: 65px;
+            border: none;
+            border-radius: 10px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Button hover effect */
+        .btn button:hover {
+            background-color: navy;
+            color: white;
+            border: 1px solid white;
+        }
+
+        /* Teacher image styling */
+        .teacher-image {
+           width: 38%;
+           max-width: 530px;
+           height: 290px;
+           object-fit: cover;
+           border-radius: 10px;
+           display: block;
+        }
+
+        /* TABLET AND MOBILE RESPONSIVENESS */
+        @media screen and (max-width: 768px) {
+
+            /* Places calculator and image vertically */
+            .content-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            /* Allows calculator to occupy the available width */
+            .btn {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            /* Adjusts button size for smaller screens */
+            .btn button {
+                min-height: 55px;
+                font-size: 24px;
+            }
+
+            /* Makes teacher image fit mobile screen */
+            .teacher-image {
+                width: 100%;
+                max-width: 530px;
+                height: auto;
+                margin: 10px auto;
+            }
+
+        }
+
+        /* EXTRA SMALL MOBILE SCREENS */
+        @media screen and (max-width: 400px) {
+
+            /* Reduces spacing between calculator buttons */
+            .btn {
+                gap: 6px;
+            }
+
+            /* Reduces button height and text size */
+            .btn button {
+                min-height: 48px;
+                font-size: 21px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Main website container -->
+    <div class="main-container">
+
+        <!-- Website heading -->
+        <h2>Find Your Solution</h2>
+
+        <!-- Calculator display -->
+        <div class="screen" id="screen"></div>
+
+        <!-- Contains calculator buttons and teacher image -->
+        <div class="content-container">
+
+            <!-- Calculator buttons -->
+            <div class="btn">
+
+                <!-- First row -->
+                <button data-number = "1">1</button>
+                <button data-number = "2">2</button>
+                <button data-number = "3">3</button>
+                <button data-operator ="+">+</button>
+
+                <!-- Second row -->
+                <button data-number = "4">4</button>
+                <button data-number = "5">5</button>
+                <button data-number = "6">6</button>
+                <button data-operator ="-">-</button>
+
+                <!-- Third row -->
+                <button data-number = "7">7</button>
+                <button data-number = "8">8</button>
+                <button data-number = "9">9</button>
+                <button data-operator ="*">*</button>
+
+                <!-- Fourth row -->
+                <button data-number = "0">0</button>
+                <button data-number = ".">.</button>
+                <button data-action = "equals">=</button>
+                <button data-action = "clear">C</button>
+                <button data-operator ="/">/</button>
+
+            </div>
+
+            <img src="Algebra.png"alt="Mathematics teacher solving algebra"class="teacher-image">
+
+        </div>
+
+    </div>
+
+    <script type="text/javascript">
+        
+    // Get the calculator screen from HTML
+    const screen = document.getElementById("screen");
+
+    // Get the calculator button container
+    const buttons = document.querySelector(".btn");
+
+    // Variables for storing calculations
+    let firstNumber = null;
+    let operator = null;
+    let waitingForSecondNumber = false;
+
+
+    // Listen for clicks on calculator buttons
+    buttons.addEventListener("click", function(event) {
+
+    // Identify the button that was clicked
+    const button = event.target.closest("button");
+
+    // Stop if the click was not on a button
+    if (!button) return;
+
+    // Read the button's data attributes
+    const number = button.dataset.number;
+    const operation = button.dataset.operator;
+    const action = button.dataset.action;
+
+
+    // HANDLE NUMBER BUTTONS
+    if (number !== undefined) {
+
+        // Start a new number when necessary
+        if (waitingForSecondNumber) {
+            screen.textContent = number;
+            waitingForSecondNumber = false;
+        }
+
+        // Handle decimal points
+        else if (number === ".") {
+
+            if (!screen.textContent.includes(".")) {
+                screen.textContent += ".";
+            }
+
+        }
+
+        // Add numbers to the display
+        else {
+            if (screen.textContent === "0") {
+                screen.textContent = number;
+            } else {
+                screen.textContent += number;
+            }
+        }
+
+    }
+
+
+    // HANDLE MATHEMATICAL OPERATORS
+    else if (operation !== undefined) {
+
+        // Store the first number
+        firstNumber = Number(screen.textContent);
+
+        // Store the selected operator
+        operator = operation;
+
+        // Prepare for the second number
+        waitingForSecondNumber = true;
+
+    }
+
+
+    // HANDLE EQUALS BUTTON
+    else if (action === "equals") {
+
+        // Check whether a calculation can be performed
+        if (operator === null || firstNumber === null) {
+            return;
+        }
+
+        // Get the second number
+        const secondNumber = Number(screen.textContent);
+
+        // Variable for storing the answer
+        let result;
+
+        // Perform the selected calculation
+        switch (operator) {
+
+            case "+":
+                result = firstNumber + secondNumber;
+                break;
+
+            case "-":
+                result = firstNumber - secondNumber;
+                break;
+
+            case "*":
+                result = firstNumber * secondNumber;
+                break;
+
+            case "/":
+
+                // Prevent division by zero
+                if (secondNumber === 0) {
+                    screen.textContent = "Cannot divide by zero";
+                    firstNumber = null;
+                    operator = null;
+                    waitingForSecondNumber = true;
+                    return;
+                }
+
+                result = firstNumber / secondNumber;
+                break;
+        }
+
+        // Display the answer
+        screen.textContent = String(result);
+
+        // Reset the calculation variables
+        firstNumber = null;
+        operator = null;
+        waitingForSecondNumber = true;
+
+    }
+
+
+    // HANDLE CLEAR BUTTON
+    else if (action === "clear") {
+
+        // Reset the calculator
+        screen.textContent = "0";
+
+        // Clear stored values
+        firstNumber = null;
+        operator = null;
+        waitingForSecondNumber = false;
+
+    }
+
+});
+
+    </script>
+
+</body>
+</html>
