@@ -160,6 +160,12 @@
 
         }
 
+        .divide-button 
+        {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
     </style>
 </head>
 
@@ -203,8 +209,8 @@
                 <button data-number = "0">0</button>
                 <button data-number = ".">.</button>
                 <button data-action = "equals">=</button>
-                <button data-action = "clear">C</button>
-                <button data-operator ="/"  style="width: 311%;">/</button>
+                <button data-action = "clear" class="divide-button">C</button>
+                <button data-operator ="/" class="divide-button">/</button>
 
             </div>
 
