@@ -197,13 +197,14 @@
                 <button data-number = "8">8</button>
                 <button data-number = "9">9</button>
                 <button data-operator ="*">*</button>
+                <button data-action = "backspace">«</button>
 
                 <!-- Fourth row -->
                 <button data-number = "0">0</button>
                 <button data-number = ".">.</button>
                 <button data-action = "equals">=</button>
                 <button data-action = "clear">C</button>
-                <button data-operator ="/"  style="width: 425%;">/</button>
+                <button data-operator ="/"  style="width: 311%;">/</button>
 
             </div>
 
@@ -214,148 +215,128 @@
     </div>
 
     <script type="text/javascript">
-        
-    // Get the calculator screen from HTML
-    const screen = document.getElementById("screen");
 
-    // Get the calculator button container
+    const screen = document.getElementById("screen");
     const buttons = document.querySelector(".btn");
 
-    // Variables for storing calculations
     let firstNumber = null;
     let operator = null;
+    let currentInput = "0";
+    let expression = "";
     let waitingForSecondNumber = false;
+    let resultDisplayed = false;
 
-
-    // Listen for clicks on calculator buttons
     buttons.addEventListener("click", function(event) {
+        const button = event.target.closest("button");
+        if (!button) return;
 
-    // Identify the button that was clicked
-    const button = event.target.closest("button");
+        const number = button.dataset.number;
+        const operation = button.dataset.operator;
+        const action = button.dataset.action;
 
-    // Stop if the click was not on a button
-    if (!button) return;
-
-    // Read the button's data attributes
-    const number = button.dataset.number;
-    const operation = button.dataset.operator;
-    const action = button.dataset.action;
-
-
-    // HANDLE NUMBER BUTTONS
-    if (number !== undefined) {
-
-        // Start a new number when necessary
-        if (waitingForSecondNumber) {
-            screen.textContent = number;
+        // C clears the display and resets the calculator at any time.
+        if (action === "clear") {
+            screen.textContent = "0";
+            firstNumber = null;
+            operator = null;
+            currentInput = "0";
+            expression = "";
             waitingForSecondNumber = false;
-        }
-
-        // Handle decimal points
-        else if (number === ".") {
-
-            if (!screen.textContent.includes(".")) {
-                screen.textContent += ".";
-            }
-
-        }
-
-        // Add numbers to the display
-        else {
-            if (screen.textContent === "0") {
-                screen.textContent = number;
-            } else {
-                screen.textContent += number;
-            }
-        }
-
-    }
-
-
-    // HANDLE MATHEMATICAL OPERATORS
-    else if (operation !== undefined) {
-
-        // Store the first number
-        firstNumber = Number(screen.textContent);
-
-        // Store the selected operator
-        operator = operation;
-
-        // Prepare for the second number
-        waitingForSecondNumber = true;
-
-    }
-
-
-    // HANDLE EQUALS BUTTON
-    else if (action === "equals") {
-
-        // Check whether a calculation can be performed
-        if (operator === null || firstNumber === null) {
+            resultDisplayed = false;
             return;
         }
 
-        // Get the second number
-        const secondNumber = Number(screen.textContent);
+        // HANDLE BACKSPACE BUTTON
+        if (action === "backspace") {
 
-        // Variable for storing the answer
-        let result;
+            // Delete the last digit entered
+            if (!waitingForSecondNumber) {
 
-        // Perform the selected calculation
-        switch (operator) {
-
-            case "+":
-                result = firstNumber + secondNumber;
-                break;
-
-            case "-":
-                result = firstNumber - secondNumber;
-                break;
-
-            case "*":
-                result = firstNumber * secondNumber;
-                break;
-
-            case "/":
-
-                // Prevent division by zero
-                if (secondNumber === 0) {
-                    screen.textContent = "Cannot divide by zero";
-                    firstNumber = null;
-                    operator = null;
-                    waitingForSecondNumber = true;
-                    return;
-                }
-
-                result = firstNumber / secondNumber;
-                break;
+            if (currentInput.length > 1) {
+            currentInput = currentInput.slice(0, -1);
+        } else {
+            currentInput = "0";
         }
 
-        // Display the answer
-        screen.textContent = String(result);
-
-        // Reset the calculation variables
-        firstNumber = null;
-        operator = null;
-        waitingForSecondNumber = true;
-
+        // Update the calculator display
+        screen.textContent = expression + currentInput;
     }
 
+    return;
+}
 
-    // HANDLE CLEAR BUTTON
-    else if (action === "clear") {
+        // Keep the completed expression visible until C is clicked.
+        if (resultDisplayed) return;
 
-        // Reset the calculator
-        screen.textContent = "0";
+        // HANDLE NUMBER BUTTONS
+        if (number !== undefined) {
+            if (waitingForSecondNumber) {
+                currentInput = number === "." ? "0." : number;
+                waitingForSecondNumber = false;
+            } else if (number === ".") {
+                if (!currentInput.includes(".")) {
+                    currentInput += ".";
+                }
+            } else {
+                if (currentInput === "0") {
+                    currentInput = number;
+                } else {
+                    currentInput += number;
+                }
+            }
 
-        // Clear stored values
-        firstNumber = null;
-        operator = null;
-        waitingForSecondNumber = false;
+            screen.textContent = expression + currentInput;
+        }
 
-    }
+        // HANDLE MATHEMATICAL OPERATORS
+        else if (operation !== undefined) {
+            if (currentInput === "" || currentInput === ".") return;
 
-});
+            firstNumber = Number(currentInput);
+            operator = operation;
+            expression = currentInput + " " + operator + " ";
+            screen.textContent = expression;
+            waitingForSecondNumber = true;
+        }
+
+        // HANDLE EQUALS BUTTON
+        else if (action === "equals") {
+            if (operator === null || firstNumber === null ||
+                waitingForSecondNumber) {
+                return;
+            }
+
+            const secondNumber = Number(currentInput);
+            let result;
+
+            switch (operator) {
+                case "+":
+                    result = firstNumber + secondNumber;
+                    break;
+                case "-":
+                    result = firstNumber - secondNumber;
+                    break;
+                case "*":
+                    result = firstNumber * secondNumber;
+                    break;
+                case "/":
+                    if (secondNumber === 0) {
+                        screen.textContent = expression + currentInput +
+                            " = Cannot divide by zero";
+                        resultDisplayed = true;
+                        return;
+                    }
+                    result = firstNumber / secondNumber;
+                    break;
+                default:
+                    return;
+            }
+
+            // Show the full calculation and keep it visible.
+            screen.textContent = expression + currentInput + " = " + result;
+            resultDisplayed = true;
+        }
+    });
 
     </script>
 
